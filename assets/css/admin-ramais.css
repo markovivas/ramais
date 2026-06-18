@@ -23,3 +23,28 @@
 .ramais-admin-wrap #ramais-notice .notice {
     margin: 10px 0;
 }
+.ramais-admin-wrap .ramais-paginacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ramais-admin-wrap .paginacao-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.ramais-admin-wrap .paginacao-links .button {
+    min-width: 36px;
+    text-align: center;
+    line-height: 2.5;
+}
+.ramais-admin-wrap .paginacao-links .button-primary.disabled {
+    cursor: default;
+}
+.ramais-admin-wrap .paginacao-info {
+    color: #555;
+    font-size: 13px;
+}

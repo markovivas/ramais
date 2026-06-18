@@ -13,7 +13,7 @@ define('RAMAIS_GESTAO_VERSION', '2.0.0');
 define('RAMAIS_GESTAO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('RAMAIS_GESTAO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('RAMAIS_GESTAO_CSV_FILE', RAMAIS_GESTAO_PLUGIN_DIR . 'basedados/bancodados.csv');
-define('RAMAIS_GESTAO_PER_PAGE', 15);
+define('RAMAIS_GESTAO_PER_PAGE', 100);
 
 require_once RAMAIS_GESTAO_PLUGIN_DIR . 'includes/class-ramais-database.php';
 require_once RAMAIS_GESTAO_PLUGIN_DIR . 'includes/class-ramais-admin.php';

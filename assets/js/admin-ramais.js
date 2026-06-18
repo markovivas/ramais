@@ -1,7 +1,15 @@
 jQuery(function($) {
+    var searchTerm = '';
+    var currentPage = 1;
+
     function carregarTabela() {
         $('#ramais-tabela').html('<p>Carregando...</p>');
-        $.post(ramaisAdmin.ajaxurl, { action: 'ramais_listar', nonce: ramaisAdmin.nonce }, function(r) {
+        $.post(ramaisAdmin.ajaxurl, {
+            action: 'ramais_listar',
+            nonce: ramaisAdmin.nonce,
+            search: searchTerm,
+            page: currentPage
+        }, function(r) {
             if (r.success) $('#ramais-tabela').html(r.data);
         });
     }
@@ -12,9 +20,36 @@ jQuery(function($) {
         setTimeout(function() { $('#ramais-notice').empty(); }, 3000);
     }
 
+    function resetarBusca() {
+        searchTerm = '';
+        currentPage = 1;
+        $('#ramais-search').val('');
+    }
+
     carregarTabela();
 
-    $('#ramais-btn-reload').on('click', carregarTabela);
+    $('#ramais-btn-search').on('click', function() {
+        searchTerm = $('#ramais-search').val();
+        currentPage = 1;
+        carregarTabela();
+    });
+
+    $('#ramais-search').on('keydown', function(e) {
+        if (e.keyCode === 13) {
+            $('#ramais-btn-search').click();
+        }
+    });
+
+    $('#ramais-btn-reload').on('click', function() {
+        resetarBusca();
+        carregarTabela();
+    });
+
+    $(document).on('click', '.pag-link', function(e) {
+        e.preventDefault();
+        currentPage = $(this).data('page');
+        carregarTabela();
+    });
 
     $('#ramais-btn-add').on('click', function() { $('#ramais-form-add').slideToggle(); });
     $('#btn-add-cancel').on('click', function() { $('#ramais-form-add').slideUp(); $('#form-add')[0].reset(); });
@@ -27,6 +62,7 @@ jQuery(function($) {
                 mostrarAviso('ok', r.data.msg);
                 $('#form-add')[0].reset();
                 $('#ramais-form-add').slideUp();
+                resetarBusca();
                 carregarTabela();
             } else {
                 mostrarAviso('erro', r.data.msg);
@@ -69,7 +105,11 @@ jQuery(function($) {
         if (!confirm('Excluir este ramal?')) return;
         var idx = $(this).closest('tr').data('index');
         $.post(ramaisAdmin.ajaxurl, { action: 'ramais_excluir', nonce: ramaisAdmin.nonce, index: idx }, function(r) {
-            if (r.success) { mostrarAviso('ok', r.data.msg); carregarTabela(); }
+            if (r.success) {
+                mostrarAviso('ok', r.data.msg);
+                resetarBusca();
+                carregarTabela();
+            }
             else { mostrarAviso('erro', r.data.msg); }
         });
     });

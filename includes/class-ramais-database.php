@@ -46,7 +46,7 @@ class Ramais_Gestao_Database {
     public function get_filtered_ramais($filters = array(), $page = 1, $per_page = RAMAIS_GESTAO_PER_PAGE) {
         $all = $this->get_all_ramais();
         $filtered = array();
-        foreach ($all as $r) {
+        foreach ($all as $idx => $r) {
             $match = true;
             if (!empty($filters['search'])) {
                 $s = strtolower($filters['search']);
@@ -57,13 +57,17 @@ class Ramais_Gestao_Database {
             }
             if ($match && !empty($filters['secretaria']) && $r['secretaria'] !== $filters['secretaria']) $match = false;
             if ($match && !empty($filters['setor']) && $r['setor'] !== $filters['setor']) $match = false;
-            if ($match) $filtered[] = $r;
+            if ($match) $filtered[$idx] = $r;
         }
+        uasort($filtered, function($a, $b) {
+            return strcasecmp($a['responsavel'], $b['responsavel']);
+        });
         $total = count($filtered);
-        $pages = ceil($total / $per_page);
+        $pages = max(1, ceil($total / $per_page));
+        $page = min($page, $pages);
         $offset = ($page - 1) * $per_page;
         return array(
-            'data' => array_slice($filtered, $offset, $per_page),
+            'data' => array_slice($filtered, $offset, $per_page, true),
             'total' => $total,
             'pages' => $pages,
             'current_page' => $page

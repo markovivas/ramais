@@ -31,6 +31,8 @@ class Ramais_Gestao_Admin {
             <h1>Gerenciar Ramais</h1>
             <div class="ramais-toolbar">
                 <button type="button" class="button button-primary" id="ramais-btn-add">Adicionar Ramal</button>
+                <input type="text" id="ramais-search" placeholder="Buscar por ramal, nome ou setor..." class="regular-text">
+                <button type="button" class="button" id="ramais-btn-search">Pesquisar</button>
                 <button type="button" class="button" id="ramais-btn-reload">Recarregar</button>
             </div>
             <div id="ramais-notice"></div>
@@ -57,7 +59,15 @@ class Ramais_Gestao_Admin {
 
     public function ajax_list() {
         check_ajax_referer('ramais_gestao_admin', 'nonce');
-        $ramais = $this->db->get_all_ramais();
+        $search = sanitize_text_field($_POST['search'] ?? '');
+        $page = max(1, intval($_POST['page'] ?? 1));
+        $filters = array();
+        if ($search !== '') $filters['search'] = $search;
+        $result = $this->db->get_filtered_ramais($filters, $page);
+        $ramais = $result['data'];
+        $total = $result['total'];
+        $pages = $result['pages'];
+        $current_page = $result['current_page'];
         ob_start();
         include RAMAIS_GESTAO_PLUGIN_DIR . 'templates/admin-tabela.php';
         wp_send_json_success(ob_get_clean());
