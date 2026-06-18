@@ -1,18 +1,13 @@
 <?php
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
-// Verifica se é a seção principal ou apenas resultados
 $is_results_section = isset($is_results_section) ? $is_results_section : false;
 
-// Obtém valores únicos para os filtros (só se for a chamada principal)
 if (!$is_results_section) {
-    $secretarias = $this->database->get_unique_values('secretaria');
-    $setores = $this->database->get_unique_values('setor');
+    $secretarias = $this->db->get_unique_values('secretaria');
+    $setores = $this->db->get_unique_values('setor');
 }
 
-// Filtros atuais
 $current_search = isset($filters['search']) ? esc_attr($filters['search']) : '';
 $current_secretaria = isset($filters['secretaria']) ? esc_attr($filters['secretaria']) : '';
 $current_setor = isset($filters['setor']) ? esc_attr($filters['setor']) : '';
@@ -20,14 +15,13 @@ $current_setor = isset($filters['setor']) ? esc_attr($filters['setor']) : '';
 
 <div class="ramais-container">
     <?php if (!$is_results_section): ?>
-    <!-- Seção de Filtros (só aparece na chamada principal) -->
     <div class="ramais-filtros">
         <input type="text" id="ramais-search" 
-               placeholder="<?php esc_attr_e('Buscar por ramal, nome ou setor...', 'ramais-telefonicos'); ?>" 
+               placeholder="<?php esc_attr_e('Buscar por ramal, nome ou setor...', 'ramais-gestao'); ?>" 
                value="<?php echo $current_search; ?>">
         
         <select id="ramais-secretaria">
-            <option value=""><?php _e('Todas as Secretarias', 'ramais-telefonicos'); ?></option>
+            <option value=""><?php _e('Todas as Secretarias', 'ramais-gestao'); ?></option>
             <?php foreach ($secretarias as $secretaria): ?>
                 <?php if (!empty($secretaria)): ?>
                     <option value="<?php echo esc_attr($secretaria); ?>" 
@@ -39,7 +33,7 @@ $current_setor = isset($filters['setor']) ? esc_attr($filters['setor']) : '';
         </select>
         
         <select id="ramais-setor">
-            <option value=""><?php _e('Todos os Setores', 'ramais-telefonicos'); ?></option>
+            <option value=""><?php _e('Todos os Setores', 'ramais-gestao'); ?></option>
             <?php foreach ($setores as $setor): ?>
                 <?php if (!empty($setor)): ?>
                     <option value="<?php echo esc_attr($setor); ?>" 
@@ -52,21 +46,20 @@ $current_setor = isset($filters['setor']) ? esc_attr($filters['setor']) : '';
     </div>
     <?php endif; ?>
 
-    <!-- Seção de Resultados (sempre visível) -->
     <div class="ramais-results">
         <?php if (empty($ramais)): ?>
             <p class="ramais-no-results">
-                <?php _e('Nenhum ramal encontrado com os filtros atuais.', 'ramais-telefonicos'); ?>
+                <?php _e('Nenhum ramal encontrado com os filtros atuais.', 'ramais-gestao'); ?>
             </p>
         <?php else: ?>
             <table class="ramais-table">
                 <thead>
                     <tr>
-                        <th><?php _e('Ramal', 'ramais-telefonicos'); ?></th>
-                        <th><?php _e('Responsável', 'ramais-telefonicos'); ?></th>
-                        <th><?php _e('Secretaria', 'ramais-telefonicos'); ?></th>
-                        <th><?php _e('Setor', 'ramais-telefonicos'); ?></th>
-                        <th><?php _e('Email', 'ramais-telefonicos'); ?></th>
+                        <th><?php _e('Ramal', 'ramais-gestao'); ?></th>
+                        <th><?php _e('Responsável', 'ramais-gestao'); ?></th>
+                        <th><?php _e('Secretaria', 'ramais-gestao'); ?></th>
+                        <th><?php _e('Setor', 'ramais-gestao'); ?></th>
+                        <th><?php _e('Email', 'ramais-gestao'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

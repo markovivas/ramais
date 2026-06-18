@@ -1,87 +1,70 @@
 <?php
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
-class Ramais_Admin {
-    private $database;
+class Ramais_Gestao_Admin {
+    private $db;
 
-    public function __construct($database) {
-        $this->database = $database;
-        $this->init_hooks();
+    public function __construct($db) {
+        $this->db = $db;
+        add_action('admin_menu', array($this, 'add_menu'));
+        add_action('wp_ajax_ramais_listar', array($this, 'ajax_list'));
+        add_action('wp_ajax_ramais_adicionar', array($this, 'ajax_add'));
+        add_action('wp_ajax_ramais_atualizar', array($this, 'ajax_update'));
+        add_action('wp_ajax_ramais_excluir', array($this, 'ajax_delete'));
     }
 
-    private function init_hooks() {
-        add_action('admin_menu', array($this, 'add_admin_menu'));
-        add_action('admin_post_add_ramal', array($this, 'handle_add_ramal'));
-    }
-
-    public function add_admin_menu() {
+    public function add_menu() {
         add_menu_page(
-            __('Ramais Telefônicos', 'ramais-telefonicos'),
-            __('Ramais', 'ramais-telefonicos'),
+            'Ramais - Gestão Simplificada',
+            'Ramais',
             'manage_options',
-            'ramais-telefonicos',
-            array($this, 'render_admin_page'),
+            'ramais-gestao',
+            array($this, 'render'),
             'dashicons-phone',
             20
         );
     }
 
-    public function render_admin_page() {
-        if (!current_user_can('manage_options')) {
-            wp_die(__('Você não tem permissão para acessar esta página.', 'ramais-telefonicos'));
-        }
-
-        $status = isset($_GET['status']) ? sanitize_text_field($_GET['status']) : '';
+    public function render() {
         ?>
-        <div class="wrap">
-            <h1><?php _e('Adicionar Novo Ramal', 'ramais-telefonicos'); ?></h1>
-            
-            <?php if ($status === 'success'): ?>
-                <div class="notice notice-success"><p><?php _e('Ramal adicionado com sucesso!', 'ramais-telefonicos'); ?></p></div>
-            <?php elseif ($status === 'error'): ?>
-                <div class="notice notice-error"><p><?php _e('Erro ao adicionar ramal. Verifique os dados.', 'ramais-telefonicos'); ?></p></div>
-            <?php endif; ?>
-
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                <input type="hidden" name="action" value="add_ramal">
-                <?php wp_nonce_field('add_ramal_nonce'); ?>
-                
-                <table class="form-table">
-                    <tr>
-                        <th scope="row"><label for="ramal"><?php _e('Ramal', 'ramais-telefonicos'); ?></label></th>
-                        <td><input type="text" name="ramal" id="ramal" class="regular-text" required></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="responsavel"><?php _e('Responsável', 'ramais-telefonicos'); ?></label></th>
-                        <td><input type="text" name="responsavel" id="responsavel" class="regular-text" required></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="secretaria"><?php _e('Secretaria', 'ramais-telefonicos'); ?></label></th>
-                        <td><input type="text" name="secretaria" id="secretaria" class="regular-text" required></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="setor"><?php _e('Setor', 'ramais-telefonicos'); ?></label></th>
-                        <td><input type="text" name="setor" id="setor" class="regular-text" required></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="email"><?php _e('Email', 'ramais-telefonicos'); ?></label></th>
-                        <td><input type="email" name="email" id="email" class="regular-text" required></td>
-                    </tr>
-                </table>
-                
-                <?php submit_button(__('Adicionar Ramal', 'ramais-telefonicos')); ?>
-            </form>
+        <div class="wrap ramais-admin-wrap">
+            <h1>Gerenciar Ramais</h1>
+            <div class="ramais-toolbar">
+                <button type="button" class="button button-primary" id="ramais-btn-add">Adicionar Ramal</button>
+                <button type="button" class="button" id="ramais-btn-reload">Recarregar</button>
+            </div>
+            <div id="ramais-notice"></div>
+            <div id="ramais-form-add" style="display:none;">
+                <h2>Novo Ramal</h2>
+                <form id="form-add">
+                    <table class="form-table">
+                        <tr><th><label for="f-ramal">Ramal</label></th><td><input type="text" name="ramal" id="f-ramal" class="regular-text" required></td></tr>
+                        <tr><th><label for="f-responsavel">Responsável</label></th><td><input type="text" name="responsavel" id="f-responsavel" class="regular-text" required></td></tr>
+                        <tr><th><label for="f-secretaria">Secretaria</label></th><td><input type="text" name="secretaria" id="f-secretaria" class="regular-text" required></td></tr>
+                        <tr><th><label for="f-setor">Setor</label></th><td><input type="text" name="setor" id="f-setor" class="regular-text" required></td></tr>
+                        <tr><th><label for="f-email">Email</label></th><td><input type="email" name="email" id="f-email" class="regular-text" required></td></tr>
+                    </table>
+                    <p class="submit">
+                        <button type="submit" class="button button-primary">Salvar</button>
+                        <button type="button" class="button" id="btn-add-cancel">Cancelar</button>
+                    </p>
+                </form>
+            </div>
+            <div id="ramais-tabela"><p>Carregando...</p></div>
         </div>
         <?php
     }
 
-    public function handle_add_ramal() {
-        if (!current_user_can('manage_options') || !wp_verify_nonce($_POST['_wpnonce'], 'add_ramal_nonce')) {
-            wp_die(__('Ação não autorizada.', 'ramais-telefonicos'));
-        }
+    public function ajax_list() {
+        check_ajax_referer('ramais_gestao_admin', 'nonce');
+        $ramais = $this->db->get_all_ramais();
+        ob_start();
+        include RAMAIS_GESTAO_PLUGIN_DIR . 'templates/admin-tabela.php';
+        wp_send_json_success(ob_get_clean());
+    }
 
+    public function ajax_add() {
+        check_ajax_referer('ramais_gestao_admin', 'nonce');
         $data = array(
             'ramal' => $_POST['ramal'] ?? '',
             'responsavel' => $_POST['responsavel'] ?? '',
@@ -89,11 +72,31 @@ class Ramais_Admin {
             'setor' => $_POST['setor'] ?? '',
             'email' => $_POST['email'] ?? ''
         );
+        $ok = $this->db->add_ramal($data);
+        if ($ok) wp_send_json_success(array('msg' => 'Ramal adicionado.'));
+        else wp_send_json_error(array('msg' => 'Erro ao adicionar.'));
+    }
 
-        $success = $this->database->add_ramal($data);
-        $status = $success ? 'success' : 'error';
+    public function ajax_update() {
+        check_ajax_referer('ramais_gestao_admin', 'nonce');
+        $index = intval($_POST['index'] ?? -1);
+        $data = array(
+            'ramal' => $_POST['ramal'] ?? '',
+            'responsavel' => $_POST['responsavel'] ?? '',
+            'secretaria' => $_POST['secretaria'] ?? '',
+            'setor' => $_POST['setor'] ?? '',
+            'email' => $_POST['email'] ?? ''
+        );
+        $ok = $this->db->update_ramal($index, $data);
+        if ($ok) wp_send_json_success(array('msg' => 'Ramal atualizado.'));
+        else wp_send_json_error(array('msg' => 'Erro ao atualizar.'));
+    }
 
-        wp_redirect(admin_url('admin.php?page=ramais-telefonicos&status=' . $status));
-        exit;
+    public function ajax_delete() {
+        check_ajax_referer('ramais_gestao_admin', 'nonce');
+        $index = intval($_POST['index'] ?? -1);
+        $ok = $this->db->delete_ramal($index);
+        if ($ok) wp_send_json_success(array('msg' => 'Ramal excluído.'));
+        else wp_send_json_error(array('msg' => 'Erro ao excluir.'));
     }
 }

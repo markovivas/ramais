@@ -1,16 +1,25 @@
-.wrap h1 {
-    margin-bottom: 20px;
+.ramais-admin-wrap .ramais-toolbar {
+    margin: 15px 0;
+    display: flex;
+    gap: 8px;
 }
-
-.form-table th {
-    width: 200px;
+.ramais-admin-wrap #ramais-form-add {
+    background: #fff;
+    padding: 15px 20px;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    margin: 15px 0;
 }
-
-.form-table input.regular-text {
+.ramais-admin-wrap .ramais-table th {
+    font-weight: 600;
+}
+.ramais-admin-wrap .ramais-table td.acoes {
+    white-space: nowrap;
+}
+.ramais-admin-wrap .campo-editar {
     width: 100%;
-    max-width: 400px;
+    box-sizing: border-box;
 }
-
-.notice {
-    margin: 5px 0 15px;
+.ramais-admin-wrap #ramais-notice .notice {
+    margin: 10px 0;
 }

@@ -10,7 +10,7 @@ jQuery(document).ready(function($) {
             const secretaria = $('#ramais-secretaria').val();
             const setor = $('#ramais-setor').val();
 
-            $('.ramais-results').html('<p class="ramais-loading"><?php _e("Carregando...", "ramais-telefonicos"); ?></p>');
+            $('.ramais-results').html('<p class="ramais-loading">Carregando...</p>');
 
             $.ajax({
                 url: ramaisVars.ajaxurl,
@@ -27,11 +27,11 @@ jQuery(document).ready(function($) {
                     if (response.success) {
                         $('.ramais-results').html(response.data);
                     } else {
-                        $('.ramais-results').html('<p class="ramais-error"><?php _e("Erro ao carregar dados.", "ramais-telefonicos"); ?></p>');
+                        $('.ramais-results').html('<p class="ramais-error">Erro ao carregar dados.</p>');
                     }
                 },
                 error: function() {
-                    $('.ramais-results').html('<p class="ramais-error"><?php _e("Erro na comunicação com o servidor.", "ramais-telefonicos"); ?></p>');
+                    $('.ramais-results').html('<p class="ramais-error">Erro na comunicação com o servidor.</p>');
                 }
             });
         }, debounceDelay);
