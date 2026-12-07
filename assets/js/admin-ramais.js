@@ -16,8 +16,9 @@ jQuery(function($) {
 
     function mostrarAviso(tipo, msg) {
         var c = tipo === 'ok' ? 'notice-success' : 'notice-error';
-        $('#ramais-notice').html('<div class="notice ' + c + ' notice-alt"><p>' + msg + '</p></div>');
-        setTimeout(function() { $('#ramais-notice').empty(); }, 3000);
+        var $notice = $('<div class="notice ' + c + ' notice-alt is-dismissible"></div>').append($('<p></p>').text(msg));
+        $('#ramais-notice').empty().append($notice);
+        setTimeout(function() { $('#ramais-notice').empty(); }, 5000);
     }
 
     function resetarBusca() {
@@ -51,8 +52,66 @@ jQuery(function($) {
         carregarTabela();
     });
 
-    $('#ramais-btn-add').on('click', function() { $('#ramais-form-add').slideToggle(); });
+    $('#ramais-btn-add').on('click', function() {
+        $('#ramais-form-import').slideUp();
+        $('#ramais-form-add').slideToggle();
+    });
     $('#btn-add-cancel').on('click', function() { $('#ramais-form-add').slideUp(); $('#form-add')[0].reset(); });
+
+    $('#ramais-btn-import').on('click', function() {
+        $('#ramais-form-add').slideUp();
+        $('#ramais-form-import').slideToggle();
+    });
+    $('#btn-import-cancel').on('click', function() {
+        $('#ramais-form-import').slideUp();
+        $('#form-import')[0].reset();
+    });
+
+    $('#form-import').on('submit', function(e) {
+        e.preventDefault();
+        var fileInput = $('#f-csv-file')[0];
+        if (!fileInput.files || !fileInput.files.length) {
+            mostrarAviso('erro', 'Selecione um arquivo CSV.');
+            return;
+        }
+        var mode = $('#f-import-mode').val();
+        if (mode === 'replace' && !confirm('Tem certeza que deseja substituir toda a lista atual pelos ramais deste arquivo?')) {
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append('action', 'ramais_importar');
+        formData.append('nonce', ramaisAdmin.nonce);
+        formData.append('mode', mode);
+        formData.append('csv_file', fileInput.files[0]);
+
+        var $btn = $('#btn-import-submit');
+        $btn.prop('disabled', true).text('Importando...');
+
+        $.ajax({
+            url: ramaisAdmin.ajaxurl,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(r) {
+                $btn.prop('disabled', false).text('Importar Arquivo');
+                if (r && r.success) {
+                    mostrarAviso('ok', r.data.msg);
+                    $('#form-import')[0].reset();
+                    $('#ramais-form-import').slideUp();
+                    resetarBusca();
+                    carregarTabela();
+                } else {
+                    mostrarAviso('erro', (r && r.data && r.data.msg) ? r.data.msg : 'Erro ao importar arquivo.');
+                }
+            },
+            error: function() {
+                $btn.prop('disabled', false).text('Importar Arquivo');
+                mostrarAviso('erro', 'Erro na comunicação com o servidor.');
+            }
+        });
+    });
 
     $('#form-add').on('submit', function(e) {
         e.preventDefault();

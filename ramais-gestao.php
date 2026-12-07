@@ -1,18 +1,17 @@
 <?php
 /**
  * Plugin Name: Ramais - Gestão Simplificada
- * Description: Gerencie ramais telefônicos com CRUD completo diretamente do CSV. Shortcode: [lista_ramais]
- * Version: 2.0.0
+ * Description: Gerencie ramais telefônicos no banco de dados do WordPress com importação e exportação CSV. Shortcode: [lista_ramais]
+ * Version: 2.2.1
  * Author: Marco Antonio Vivas
  * Text Domain: ramais-gestao
  */
 
 defined('ABSPATH') || exit;
 
-define('RAMAIS_GESTAO_VERSION', '2.0.0');
+define('RAMAIS_GESTAO_VERSION', '2.2.1');
 define('RAMAIS_GESTAO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('RAMAIS_GESTAO_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('RAMAIS_GESTAO_CSV_FILE', RAMAIS_GESTAO_PLUGIN_DIR . 'basedados/bancodados.csv');
 define('RAMAIS_GESTAO_PER_PAGE', 100);
 
 require_once RAMAIS_GESTAO_PLUGIN_DIR . 'includes/class-ramais-database.php';
@@ -33,6 +32,7 @@ class Ramais_Gestao {
         add_action('plugins_loaded', array($this, 'load_textdomain'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
+        register_activation_hook(__FILE__, array($this->database, 'create_table'));
     }
 
     public static function get_instance() {
@@ -47,12 +47,24 @@ class Ramais_Gestao {
     }
 
     public function enqueue_assets() {
-        wp_enqueue_style('ramais-gestao-css', RAMAIS_GESTAO_PLUGIN_URL . 'assets/css/ramais.css', array(), RAMAIS_GESTAO_VERSION);
-        wp_enqueue_script('ramais-gestao-js', RAMAIS_GESTAO_PLUGIN_URL . 'assets/js/ramais.js', array('jquery'), RAMAIS_GESTAO_VERSION, true);
-        wp_localize_script('ramais-gestao-js', 'ramaisVars', array(
-            'ajaxurl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('ramais_gestao_nonce')
-        ));
+        global $post;
+        if (is_singular() && $post instanceof WP_Post && has_shortcode($post->post_content, 'lista_ramais')) {
+            $this->enqueue_frontend_assets();
+        }
+    }
+
+    public function enqueue_frontend_assets() {
+        if (!wp_style_is('ramais-gestao-css', 'enqueued')) {
+            wp_enqueue_style('ramais-gestao-css', RAMAIS_GESTAO_PLUGIN_URL . 'assets/css/ramais.css', array(), RAMAIS_GESTAO_VERSION);
+        }
+        if (!wp_script_is('ramais-gestao-js', 'enqueued')) {
+            wp_enqueue_script('ramais-gestao-js', RAMAIS_GESTAO_PLUGIN_URL . 'assets/js/ramais.js', array('jquery'), RAMAIS_GESTAO_VERSION, true);
+            wp_localize_script('ramais-gestao-js', 'ramaisVars', array(
+                'ajaxurl'    => admin_url('admin-ajax.php'),
+                'nonce'      => wp_create_nonce('ramais_gestao_nonce'),
+                'setoresMap' => $this->database->get_setores_map(),
+            ));
+        }
     }
 
     public function enqueue_admin_assets($hook) {

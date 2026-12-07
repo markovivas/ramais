@@ -1,14 +1,40 @@
 .ramais-admin-wrap .ramais-toolbar {
     margin: 15px 0;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
 }
+.ramais-admin-wrap .ramais-toolbar .button .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    vertical-align: text-bottom;
+    margin-right: 3px;
+}
+.ramais-admin-wrap .ramais-toolbar-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+.ramais-admin-wrap .ramais-admin-panel,
 .ramais-admin-wrap #ramais-form-add {
     background: #fff;
     padding: 15px 20px;
     border: 1px solid #ccd0d4;
     box-shadow: 0 1px 1px rgba(0,0,0,.04);
     margin: 15px 0;
+}
+.ramais-admin-wrap #ramais-form-import .description {
+    margin-bottom: 10px;
+}
+@media (max-width: 960px) {
+    .ramais-admin-wrap .ramais-toolbar-search {
+        margin-left: 0;
+        width: 100%;
+    }
 }
 .ramais-admin-wrap .ramais-table th {
     font-weight: 600;

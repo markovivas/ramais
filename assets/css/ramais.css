@@ -1,116 +1,808 @@
+/* ==========================================================================
+   Ramais - Gestão Simplificada (Integrado ao tema Intranet 3C)
+   ========================================================================== */
+
 .ramais-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    width: 100%;
+    color: var(--preto, #1e252b);
+    font-family: inherit;
+}
+
+/* Barra de filtros */
+
+.ramais-toolbar {
+    margin-bottom: 18px;
+    padding: 18px 20px;
+    background: #f6f9fc;
+    border: 1px solid rgba(0, 53, 84, 0.09);
+    border-radius: 10px;
 }
 
 .ramais-filtros {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.8fr) minmax(170px, 1fr) minmax(190px, 1.15fr) auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.ramais-field {
     display: flex;
-    gap: 15px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
 }
 
-.ramais-filtros input,
-.ramais-filtros select {
-    flex: 1;
-    min-width: 200px;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 14px;
+.ramais-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--azul-escuro, #003554);
 }
 
-.ramais-filtros input:focus,
-.ramais-filtros select:focus {
-    outline: none;
-    border-color: #2271b1;
-    box-shadow: 0 0 0 1px #2271b1;
+.ramais-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.ramais-table {
+.ramais-input-icon {
+    position: absolute;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    color: #64748b;
+    pointer-events: none;
+}
+
+.ramais-container .ramais-filtros input[type="search"],
+.ramais-container .ramais-filtros select {
     width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
+    height: 42px;
+    margin: 0;
+    padding: 0 12px;
+    background: var(--branco, #ffffff);
+    border: 1px solid rgba(0, 53, 84, 0.16);
+    border-radius: 8px;
+    color: var(--preto, #1e252b);
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
 }
 
-.ramais-table th,
-.ramais-table td {
-    padding: 12px 15px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
+.ramais-container .ramais-filtros input[type="search"] {
+    padding-left: 36px;
+    padding-right: 34px;
 }
 
-.ramais-table th {
-    background-color: #f5f5f5;
+.ramais-container .ramais-filtros input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.ramais-container .ramais-filtros input[type="search"]:focus,
+.ramais-container .ramais-filtros select:focus {
+    outline: none;
+    border-color: var(--azul-principal, #006494);
+    box-shadow: 0 0 0 3px rgba(0, 100, 148, 0.14);
+}
+
+.ramais-input-clear {
+    position: absolute;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 53, 84, 0.08);
+    color: var(--azul-escuro, #003554);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.ramais-input-clear:hover {
+    background: rgba(0, 53, 84, 0.16);
+}
+
+.ramais-input-clear[hidden] {
+    display: none;
+}
+
+.ramais-input-clear svg {
+    width: 13px;
+    height: 13px;
+}
+
+.ramais-btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid rgba(0, 53, 84, 0.18);
+    border-radius: 8px;
+    background: var(--branco, #ffffff);
+    color: var(--azul-escuro, #003554);
+    font-family: inherit;
+    font-size: 0.84rem;
     font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transicao, all 0.2s ease);
 }
 
-.ramais-table tr:hover {
-    background-color: #f9f9f9;
+.ramais-btn-reset:hover,
+.ramais-btn-reset:focus-visible {
+    background: rgba(0, 100, 148, 0.08);
+    border-color: var(--azul-principal, #006494);
+    color: var(--azul-principal, #006494);
 }
 
-.ramais-table a {
-    color: #2271b1;
+.ramais-btn-reset[hidden] {
+    display: none;
+}
+
+.ramais-btn-reset svg {
+    width: 14px;
+    height: 14px;
+}
+
+.ramais-btn-reset--inline {
+    margin-top: 10px;
+}
+
+/* Barra de resumo */
+
+.ramais-results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #4b5c6b;
+}
+
+.ramais-results-count strong {
+    color: var(--azul-escuro, #003554);
+    font-weight: 700;
+}
+
+.ramais-results-hint {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* Tabela principal */
+
+.ramais-results.is-loading {
+    opacity: 0.58;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.ramais-table-wrap {
+    width: 100%;
+    overflow: visible;
+    border: 1px solid rgba(0, 53, 84, 0.09);
+    border-radius: 10px;
+    background: var(--branco, #ffffff);
+}
+
+.ramais-container .ramais-table thead th:first-child {
+    border-top-left-radius: 9px;
+}
+
+.ramais-container .ramais-table thead th:last-child {
+    border-top-right-radius: 9px;
+}
+
+.ramais-container .ramais-table tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 9px;
+}
+
+.ramais-container .ramais-table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 9px;
+}
+
+.ramais-container .ramais-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.ramais-container .ramais-table thead th {
+    padding: 12px 14px;
+    background: #f6f9fc;
+    border-bottom: 1px solid rgba(0, 53, 84, 0.1);
+    color: var(--azul-escuro, #003554);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ramais-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.ramais-sort-btn:hover,
+.ramais-sort-btn.is-sorted {
+    color: var(--azul-principal, #006494);
+}
+
+.ramais-sort-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.ramais-sort-icon.is-active {
+    color: var(--azul-principal, #006494);
+}
+
+.ramais-container .ramais-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(0, 53, 84, 0.07);
+    vertical-align: middle;
+    color: var(--preto, #1e252b);
+}
+
+.ramais-container .ramais-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ramais-container .ramais-table tbody tr {
+    background-color: var(--branco, #ffffff);
+    transition: background-color 0.15s ease;
+}
+
+.ramais-container .ramais-table tbody tr:nth-child(even) {
+    background-color: #f8fafd;
+}
+
+.ramais-container .ramais-table tbody tr:hover {
+    background-color: #eef5fb;
+}
+
+/* Coluna Ramal */
+
+.ramais-phone-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.ramais-container .ramais-phone-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(0, 100, 148, 0.08);
+    border: 1px solid rgba(0, 100, 148, 0.14);
+    color: var(--azul-escuro, #003554);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transicao, all 0.2s ease);
+}
+
+.ramais-container .ramais-phone-badge:hover,
+.ramais-container .ramais-phone-badge:focus-visible {
+    background: var(--azul-principal, #006494);
+    border-color: var(--azul-principal, #006494);
+    color: var(--branco, #ffffff);
+    text-decoration: none;
+    outline: none;
+}
+
+.ramais-phone-badge .ramais-phone-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--azul-principal, #006494);
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+.ramais-phone-badge:hover .ramais-phone-icon,
+.ramais-phone-badge:focus-visible .ramais-phone-icon {
+    color: var(--branco, #ffffff);
+}
+
+.ramais-prefix {
+    opacity: 0.72;
+    font-weight: 500;
+}
+
+.ramais-ext {
+    font-weight: 700;
+}
+
+/* Coluna Responsável */
+
+.ramais-person-name {
+    font-weight: 600;
+    color: var(--azul-escuro, #003554);
+    line-height: 1.35;
+}
+
+/* Badge Secretaria */
+
+.ramais-badge-secretaria {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid rgba(0, 100, 148, 0.16);
+    border-radius: 999px;
+    background: rgba(0, 100, 148, 0.07);
+    color: var(--azul-principal, #006494);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transicao, all 0.2s ease);
+}
+
+.ramais-badge-secretaria:hover,
+.ramais-badge-secretaria:focus-visible {
+    background: var(--azul-principal, #006494);
+    border-color: var(--azul-principal, #006494);
+    color: var(--branco, #ffffff);
+}
+
+/* Coluna Setor & E-mail */
+
+.ramais-setor-text {
+    color: #344554;
+    line-height: 1.4;
+}
+
+.ramais-container .ramais-table thead th.ramais-th-email,
+.ramais-container .ramais-table tbody td.ramais-col-email {
+    text-align: center;
+    width: 78px;
+}
+
+.ramais-email-cell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ramais-email-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid rgba(0, 100, 148, 0.16);
+    border-radius: 8px;
+    background: rgba(0, 100, 148, 0.07);
+    color: var(--azul-principal, #006494);
+    cursor: pointer;
+    transition: var(--transicao, all 0.2s ease);
+}
+
+.ramais-email-trigger svg {
+    width: 15px;
+    height: 15px;
+}
+
+.ramais-email-cell:hover .ramais-email-trigger,
+.ramais-email-cell.is-open .ramais-email-trigger,
+.ramais-email-trigger:focus-visible {
+    background: var(--azul-principal, #006494);
+    border-color: var(--azul-principal, #006494);
+    color: var(--branco, #ffffff);
+    outline: none;
+}
+
+.ramais-email-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--branco, #ffffff);
+    border: 1px solid rgba(0, 53, 84, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px -6px rgba(0, 53, 84, 0.22);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+.ramais-email-popover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    height: 10px;
+}
+
+.ramais-container .ramais-table tbody tr:nth-last-child(-n+2) .ramais-email-popover {
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translateY(4px);
+}
+
+.ramais-container .ramais-table tbody tr:nth-last-child(-n+2) .ramais-email-popover::before {
+    top: auto;
+    bottom: -10px;
+}
+
+.ramais-email-cell:hover .ramais-email-popover,
+.ramais-email-cell:focus-within .ramais-email-popover,
+.ramais-email-cell.is-open .ramais-email-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.ramais-container .ramais-email-link {
+    color: var(--azul-principal, #006494);
+    font-size: 0.84rem;
+    font-weight: 600;
     text-decoration: none;
 }
 
-.ramais-table a:hover {
+.ramais-container .ramais-email-link:hover {
+    color: var(--azul-escuro, #003554);
     text-decoration: underline;
 }
 
-.ramais-no-results,
-.ramais-loading,
-.ramais-error {
-    padding: 20px;
-    text-align: center;
-    background-color: #f5f5f5;
-    border-radius: 4px;
-    margin: 20px 0;
-    color: #666;
+.ramais-muted {
+    color: #94a3b8;
 }
+
+/* Estado vazio e feedback */
+
+.ramais-empty {
+    padding: 44px 20px;
+    text-align: center;
+    border: 1px dashed rgba(0, 53, 84, 0.16);
+    border-radius: 10px;
+    background: #f9fbfd;
+}
+
+.ramais-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(0, 100, 148, 0.09);
+    color: var(--azul-principal, #006494);
+}
+
+.ramais-empty-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.ramais-empty-title {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--azul-escuro, #003554);
+}
+
+.ramais-empty-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #5b6b7a;
+}
+
+.ramais-error {
+    padding: 18px 20px;
+    text-align: center;
+    border: 1px solid rgba(220, 38, 38, 0.22);
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+/* Paginação */
 
 .ramais-pagination {
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 5px;
-    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 22px;
 }
 
-.ramais-page-link {
-    padding: 8px 12px;
-    background-color: #f5f5f5;
-    border-radius: 4px;
+.ramais-container .ramais-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid rgba(0, 53, 84, 0.14);
+    border-radius: 8px;
+    background: var(--branco, #ffffff);
+    color: var(--azul-escuro, #003554);
+    font-size: 0.86rem;
+    font-weight: 600;
     text-decoration: none;
-    color: #333;
+    transition: var(--transicao, all 0.2s ease);
 }
 
-.ramais-page-link:hover {
-    background-color: #e5e5e5;
+.ramais-container .ramais-page-link:hover,
+.ramais-container .ramais-page-link:focus-visible {
+    border-color: var(--azul-principal, #006494);
+    background: rgba(0, 100, 148, 0.07);
+    color: var(--azul-principal, #006494);
+    text-decoration: none;
 }
 
-.ramais-page-link.active {
-    background-color: #2271b1;
-    color: white;
+.ramais-container .ramais-page-link.active {
+    border-color: var(--azul-principal, #006494);
+    background: var(--azul-principal, #006494);
+    color: var(--branco, #ffffff);
 }
 
-@media (max-width: 768px) {
+.ramais-page-ellipsis {
+    padding: 0 4px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Toast de cópia */
+
+.ramais-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--azul-escuro, #003554);
+    color: var(--branco, #ffffff);
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(0, 53, 84, 0.25);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ramais-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsivo: Tablet */
+
+@media (max-width: 1024px) {
     .ramais-filtros {
-        flex-direction: column;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    
-    .ramais-filtros input,
-    .ramais-filtros select {
+
+    .ramais-field--search {
+        grid-column: 1 / -1;
+    }
+
+    .ramais-field--actions {
+        grid-column: 1 / -1;
+    }
+
+    .ramais-btn-reset {
         width: 100%;
     }
-    
-    .ramais-table {
-        font-size: 14px;
+}
+
+/* Responsivo: Mobile (Cards empilhados) */
+
+@media (max-width: 768px) {
+    .ramais-toolbar {
+        padding: 14px;
     }
-    
-    .ramais-table th,
-    .ramais-table td {
-        padding: 8px 10px;
+
+    .ramais-filtros {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
+
+    .ramais-results-hint {
+        display: none;
+    }
+
+    .ramais-table-wrap {
+        border: none;
+        background: transparent;
+        overflow: visible;
+    }
+
+    .ramais-container .ramais-table,
+    .ramais-container .ramais-table tbody,
+    .ramais-container .ramais-table tr,
+    .ramais-container .ramais-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .ramais-container .ramais-table thead {
+        display: none;
+    }
+
+    .ramais-container .ramais-table tbody tr,
+    .ramais-container .ramais-table tbody tr:nth-child(even) {
+        margin-bottom: 12px;
+        padding: 14px;
+        background: var(--branco, #ffffff);
+        border: 1px solid rgba(0, 53, 84, 0.11);
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 53, 84, 0.04);
+    }
+
+    .ramais-container .ramais-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(0, 53, 84, 0.06);
+        text-align: right;
+    }
+
+    .ramais-container .ramais-table tbody td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .ramais-container .ramais-table tbody td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        text-align: left;
+    }
+
+    .ramais-container .ramais-table tbody td.ramais-col-phone {
+        padding-top: 0;
+    }
+
+    .ramais-container .ramais-table tbody td.ramais-col-email {
+        width: 100%;
+        text-align: right;
+    }
+
+    .ramais-email-cell {
+        justify-content: flex-end;
+    }
+
+    .ramais-email-popover {
+        max-width: calc(100vw - 60px);
+        white-space: normal;
+        word-break: break-word;
+    }
+}
+
+/* Alto Contraste (Acessibilidade do Tema Intranet 3C) */
+
+body.alto-contraste .ramais-toolbar,
+body.alto-contraste .ramais-table-wrap,
+body.alto-contraste .ramais-empty,
+body.alto-contraste .ramais-email-popover {
+    background: #000000;
+    border: 2px solid #ffffff;
+}
+
+body.alto-contraste .ramais-label,
+body.alto-contraste .ramais-results-count,
+body.alto-contraste .ramais-results-count strong,
+body.alto-contraste .ramais-results-hint,
+body.alto-contraste .ramais-person-name,
+body.alto-contraste .ramais-setor-text,
+body.alto-contraste .ramais-empty-title,
+body.alto-contraste .ramais-empty-desc {
+    color: #ffffff;
+}
+
+body.alto-contraste .ramais-container .ramais-filtros input[type="search"],
+body.alto-contraste .ramais-container .ramais-filtros select,
+body.alto-contraste .ramais-btn-reset,
+body.alto-contraste .ramais-container .ramais-page-link {
+    background: #000000;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+}
+
+body.alto-contraste .ramais-container .ramais-table thead th {
+    background: #000000;
+    border-bottom: 2px solid #ffff00;
+    color: #ffff00;
+}
+
+body.alto-contraste .ramais-container .ramais-table tbody td {
+    border-bottom: 1px solid #ffffff;
+    color: #ffffff;
+}
+
+body.alto-contraste .ramais-container .ramais-table tbody tr {
+    background: #000000;
+}
+
+body.alto-contraste .ramais-container .ramais-table tbody tr:nth-child(even) {
+    background: #0d0d0d;
+}
+
+body.alto-contraste .ramais-container .ramais-table tbody tr:hover {
+    background: #1a1a1a;
+}
+
+body.alto-contraste .ramais-container .ramais-phone-badge,
+body.alto-contraste .ramais-badge-secretaria,
+body.alto-contraste .ramais-email-trigger {
+    background: #000000;
+    border: 1px solid #ffff00;
+    color: #ffff00;
+}
+
+body.alto-contraste .ramais-container .ramais-phone-badge:hover,
+body.alto-contraste .ramais-badge-secretaria:hover,
+body.alto-contraste .ramais-container .ramais-page-link.active,
+body.alto-contraste .ramais-email-cell.is-open .ramais-email-trigger,
+body.alto-contraste .ramais-email-trigger:hover {
+    background: #ffff00;
+    border-color: #ffff00;
+    color: #000000;
+}
+
+body.alto-contraste .ramais-container .ramais-email-link {
+    color: #ffff00;
+}
+
+body.alto-contraste .ramais-toast {
+    background: #ffff00;
+    color: #000000;
+    border: 2px solid #ffffff;
 }
